@@ -18,3 +18,5 @@ dotnet run --project HRSystem.csproj
 4. Сформировать отчёт по штату и фонду оплаты труда.
 
 Программа сохраняет данные в JSON-файлы. Для экспериментов лучше использовать копии файлов.
+
+<div align="center"><img width="148" height="34" alt="logo" src="https://github.com/user-attachments/assets/1ecfceb6-0999-4955-b38c-b66cd067c2c3" /></div>
