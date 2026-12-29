@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HR System</title>
+<link rel="stylesheet" href="/vendor/tabler/tabler.min.css">
+<link rel="stylesheet" href="/app.css?v=session-preloader">
+<script defer src="/app.js?v=session-preloader-2s"></script>
+<script defer src="/admin.js?v=duplicate-login"></script>
+</head>
+
+<body class="page">
+<aside id="account" class="sidebar" data-bs-theme="dark" hidden>
+  <div class="brand"><i class="ti briefcase"></i>HR System</div>
+  <button type="button" id="menuToggle" class="btn btn-icon btn-ghost-light" aria-label="Открыть меню" aria-controls="mobileAccountMenu" aria-haspopup="dialog" aria-expanded="false">
+    <span class="menu-icon" aria-hidden="true"></span>
+  </button>
+  <div id="accountControls">
+    <nav id="tabs" class="nav nav-pills flex-column" aria-label="Разделы кабинета" hidden>
+      <button id="peopleTab" class="nav-link"><i class="ti users"></i>Сотрудники</button>
+      <button id="departmentsTab" class="nav-link"><i class="ti briefcase"></i>Отделы</button>
+      <button id="requestsTab" class="nav-link"><i class="ti calendar"></i>Заявки</button>
+    </nav>
+    <nav id="mobileLinks" class="nav nav-pills flex-column" aria-label="Разделы кабинета" hidden>
+      <a id="mobileLeave" class="nav-link" href="#personal">Мои отпуска</a>
+      <a id="mobileInbox" class="nav-link" href="#inbox">Уведомления</a>
+    </nav>
+    <div class="profile">
+      <div><strong id="name"></strong><div id="role"></div></div>
+      <button id="exit" class="btn btn-icon btn-ghost-light" title="Выйти" aria-label="Выйти"><i class="ti logout"></i></button>
+    </div>
+  </div>
+  <dialog id="mobileAccountMenu" aria-label="Меню кабинета">
+    <div class="menu-header">
+      <strong>Меню</strong>
+      <button type="button" id="menuClose" class="btn-close" aria-label="Закрыть меню" autofocus></button>
+    </div>
+  </dialog>
+</aside>
+<main>
+  <div id="restoringSession" class="text-secondary" role="status">
+    <span class="session-spinner" aria-hidden="true"></span>
+    <span>Восстанавливаем сеанс…</span>
+  </div>
+  <section id="login" class="container-tight py-4" hidden>
+    <div class="brand justify-content-center mb-4"><i class="ti briefcase text-primary"></i>HR System</div>
+    <form id="signin" class="card card-md">
+      <div class="card-body">
+        <h1 class="h2 text-center mb-4">Вход в систему</h1>
+        <label class="form-label mb-3">Логин<input class="form-control" name="login" required autocomplete="username" placeholder="Ваш логин"></label>
+        <label class="form-label">Пароль<input class="form-control" name="password" type="password" required autocomplete="current-password" placeholder="Введите пароль"></label>
+        <p class="error" role="alert"></p>
+        <div class="form-footer"><button class="btn btn-primary w-100">Войти</button></div>
+      </div>
+    </form>
+  </section>
+  <section id="dashboard" class="container-xl" hidden>
+    <div class="page-header mb-4">
+      <div class="dashboard-heading d-flex align-items-center gap-2 flex-wrap">
+        <h1 id="title" class="page-title me-auto"></h1>
+        <button id="reload" class="btn btn-icon" title="Обновить" aria-label="Обновить"><i class="ti refresh"></i></button>
+        <button id="add" class="btn btn-primary" hidden><i class="ti plus me-2"></i><span id="addLabel">Добавить сотрудника</span></button>
+      </div>
+    </div>
+    <div id="personal" class="mb-3" hidden>
+      <div class="card card-body">
+        <div class="subheader">Доступно дней отпуска</div><strong id="days" class="display-5"></strong>
+        <form id="ownDepartmentForm" class="mt-3">
+          <label>Мой отдел<select name="department" class="form-select" required></select></label>
+          <button id="saveOwnDepartment" class="btn btn-outline-primary mt-2">Сохранить отдел</button>
+          <p id="ownDepartmentStatus" class="small mt-2 mb-0" role="status"></p>
+        </form>
+      </div>
+      <form id="request" class="card card-body">
+        <h2 class="card-title">Новая заявка</h2>
+        <div class="fields">
+          <label>Начало<input class="form-control" name="start" type="date" required></label>
+          <label>Окончание<input class="form-control" name="end" type="date" required></label>
+          <button class="btn btn-primary">Отправить</button>
+        </div>
+        <small id="duration"></small>
+      </form>
+    </div>
+    <p id="feedback" role="status"></p>
+    <div class="card">
+      <div id="tools" class="card-header gap-3" hidden>
+        <div class="input-icon me-auto">
+          <span class="input-icon-addon"><i class="ti search"></i></span>
+          <input class="form-control" type="search" id="search" placeholder="Имя, отдел или логин" aria-label="Поиск">
+        </div>
+        <select class="form-select" id="filter" aria-label="Фильтр"></select>
+      </div>
+      <div id="people" class="table-responsive" hidden></div>
+      <section id="departments" aria-label="Справочник отделов" hidden>
+        <p id="emptyDepartments" class="card-body text-secondary mb-0">Отделов пока нет</p>
+        <ul id="departmentList" class="list-group list-group-flush"></ul>
+      </section>
+      <section id="requests"><h2 class="card-header card-title mb-0" id="listTitle">Заявки</h2><div id="list"></div></section>
+    </div>
+    <section class="card mt-3" id="inbox" hidden><h2 class="card-header card-title mb-0">Уведомления</h2><div id="messages"></div></section>
+  </section>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="editForm">
+    <div class="bar"><h2 id="editTitle"></h2><button type="button" class="btn-close" id="close" aria-label="Закрыть"></button></div>
+    <div class="editor-fields">
+      <div id="accountCreation" class="small text-secondary" hidden></div>
+      <fieldset id="credentials">
+        <label>Логин<input class="form-control" name="login" required maxlength="40" autocomplete="off"></label>
+        <label>Роль<select class="form-select" name="role"><option value="Employee">Сотрудник</option><option value="Manager">Руководитель</option><option value="HR">Администратор</option></select></label>
+      </fieldset>
+      <label id="passwordLabel"><span>Пароль</span><input class="form-control" type="password" name="password" minlength="8" maxlength="128" autocomplete="new-password"></label>
+      <label>Имя и фамилия<input class="form-control" name="fullName" maxlength="100" required></label>
+      <label>Отдел<select class="form-select" name="department" required></select></label>
+      <fieldset id="conditions">
+        <label>Руководитель<select class="form-select" name="manager"></select></label>
+        <label>Остаток дней<input class="form-control" name="days" type="number" min="0" max="366" required></label>
+      </fieldset>
+      <button type="button" class="btn btn-outline-danger" id="removeAccount">Удалить учётную запись</button>
+    </div>
+    <p class="error" role="alert" id="editError"></p>
+    <div class="bar"><button class="btn btn-primary" id="save">Сохранить</button><button type="button" class="btn btn-outline-danger" id="block">Закрыть доступ</button></div>
+  </form>
+</dialog>
+<dialog id="departmentRemoval" aria-labelledby="departmentRemovalTitle">
+  <form id="departmentRemovalForm" class="card-body">
+    <h2 id="departmentRemovalTitle">Удалить отдел?</h2>
+    <p id="departmentRemovalName" class="fw-semibold"></p>
+    <p>Сотрудникам этого отдела нужно будет выбрать другой отдел.</p>
+    <p id="departmentRemovalError" class="error" role="alert" hidden></p>
+    <div class="bar">
+      <button type="button" class="btn btn-secondary" id="cancelDepartmentRemoval" autofocus>Отмена</button>
+      <button class="btn btn-danger" id="confirmDepartmentRemoval">Удалить отдел</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="departmentEditor" aria-labelledby="departmentTitle">
+  <form id="departmentForm" class="card-body">
+    <div class="bar mb-3"><h2 id="departmentTitle" class="mb-0">Новый отдел</h2><button type="button" id="closeDepartment" class="btn-close" aria-label="Закрыть"></button></div>
+    <label>Название отдела<input class="form-control" name="name" maxlength="80" required autofocus></label>
+    <p class="error mb-0" role="alert" id="departmentError" hidden></p>
+    <button class="btn btn-primary mt-3" id="saveDepartment">Добавить отдел</button>
+  </form>
+</dialog>
+<footer class="author">
+<p>© 2026. Автор: Михаил Кондрашов <span>|</span> Версия 2.0</p>
+</footer>
+</body>
+</html>

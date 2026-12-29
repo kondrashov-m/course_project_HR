@@ -1,0 +1,135 @@
+x-api: &api
+  volumes:
+    - keys:/keys
+  restart: unless-stopped
+
+x-api-env: &api-env
+  HR_KEYS: /keys
+  HR_IDENTITY_URL: http://identity:8080
+  HR_DATA: /app/data
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
+  HR_DEMO_PASSWORD: ${HR_DEMO_PASSWORD:?Set HR_DEMO_PASSWORD in .env}
+
+x-broker-env: &broker-env
+  HR_BROKER_HOST: rabbitmq
+  HR_BROKER_USER: hr
+  HR_BROKER_PASSWORD: ${HR_BROKER_PASSWORD:?Set HR_BROKER_PASSWORD in .env}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hr
+      POSTGRES_PASSWORD: ${HR_DB_PASSWORD:?Set HR_DB_PASSWORD in .env}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./infra/postgres/databases.sql:/docker-entrypoint-initdb.d/databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U hr -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  rabbitmq:
+    build: ./infra/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: hr
+      RABBITMQ_DEFAULT_PASS: ${HR_BROKER_PASSWORD:?Set HR_BROKER_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:15682:15672"
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+    hostname: rabbitmq
+  identity:
+    <<: *api
+    volumes:
+      - keys:/keys
+      - ./Identity/wwwroot:/app/wwwroot:ro
+    build:
+      context: .
+      args:
+        SERVICE: Identity
+    environment:
+      <<: *api-env
+      ConnectionStrings__Identity: "Host=postgres;Database=identity;Username=hr;Password='${HR_DB_PASSWORD}'"
+      HR_EMPLOYEES_URL: http://employees:8080
+      HR_LEAVE_URL: http://leave:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5301:8080"
+  employees:
+    <<: *api
+    build:
+      context: .
+      args:
+        SERVICE: Employees
+    environment:
+      <<: *api-env
+      ConnectionStrings__Employees: "Host=postgres;Database=employees;Username=hr;Password='${HR_DB_PASSWORD}'"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5302:8080"
+  leave:
+    <<: *api
+    build:
+      context: .
+      args:
+        SERVICE: Leave
+    environment:
+      <<: [*api-env, *broker-env]
+      ConnectionStrings__Leave: "Host=postgres;Database=leave;Username=hr;Password='${HR_DB_PASSWORD}'"
+      HR_EMPLOYEES_URL: http://employees:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5303:8080"
+  notifications:
+    <<: *api
+    build:
+      context: .
+      args:
+        SERVICE: Notifications
+    environment:
+      <<: [*api-env, *broker-env]
+      ConnectionStrings__Notifications: "Host=postgres;Database=notifications;Username=hr;Password='${HR_DB_PASSWORD}'"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5304:8080"
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.153.0
+    command: ["--config=/etc/collector.yaml"]
+    volumes: ["./infra/collector.yaml:/etc/collector.yaml:ro"]
+    ports: ["127.0.0.1:4317:4317", "127.0.0.1:4318:4318"]
+    depends_on: [tempo, loki]
+  tempo:
+    image: grafana/tempo:2.7.2
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes: ["./infra/tempo.yaml:/etc/tempo.yaml:ro"]
+  loki:
+    image: grafana/loki:3.4.3
+    command: ["-config.file=/etc/loki.yaml"]
+    volumes: ["./infra/loki.yaml:/etc/loki.yaml:ro"]
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command: ["--config.file=/etc/prometheus.yml", "--enable-feature=exemplar-storage"]
+    volumes: ["./infra/prometheus.yaml:/etc/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [tempo, loki, prometheus]
+volumes:
+  keys:
+  postgres:
+  rabbitmq:

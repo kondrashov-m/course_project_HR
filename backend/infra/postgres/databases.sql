@@ -1,0 +1,4 @@
+CREATE DATABASE identity;
+CREATE DATABASE employees;
+CREATE DATABASE leave;
+CREATE DATABASE notifications;
