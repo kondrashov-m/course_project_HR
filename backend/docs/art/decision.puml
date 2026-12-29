@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 180
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 15
+skinparam backgroundColor white
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+hide empty members
+participant "Leave" as L
+database "БД leave" as Db
+participant "OutboxPublisher" as P
+queue "RabbitMQ" as Q
+participant "Notifications" as N
+database "БД notifications" as NDb
+L -> Db : решение и Outbox одной транзакцией
+P -> Db : получить очередь исходящих событий
+P -> Q : SEND DecisionEvent
+Q --> P : RECEIPT
+P -> Db : сохранить PublishedAt
+Q -> N : MESSAGE
+N -> NDb : INSERT по ID события
+NDb --> N : сохранено или уже есть
+N --> Q : ACK
+@enduml
