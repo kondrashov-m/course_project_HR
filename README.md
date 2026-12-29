@@ -1,9 +1,9 @@
 <table>
 <tr><td align="center">
-<img src="backend/docs/art/banner.svg" width="100%" alt="HR System 2.0 — согласование отпусков"><br><br>
+<img src="docs/art/banner.svg" width="100%" alt="HR System 2.0 — согласование отпусков"><br><br>
 <b>Курсовой проект по дисциплине «Backend-разработка»</b><br>
 Московский Политех · группа 241-331 · Михаил Кондрашов · 2026<br><br>
-<a href="#start"><img src="backend/docs/art/run.svg" alt="Запуск" width="27%"></a>&nbsp; <a href="#demo"><img src="backend/docs/art/demo.svg" alt="Проверка" width="27%"></a>&nbsp; <a href="#services"><img src="backend/docs/art/api.svg" alt="Сервисы" width="27%"></a>
+<a href="#start"><img src="docs/art/run.svg" alt="Запуск" width="27%"></a>&nbsp; <a href="#demo"><img src="docs/art/demo.svg" alt="Проверка" width="27%"></a>&nbsp; <a href="#services"><img src="docs/art/api.svg" alt="Сервисы" width="27%"></a>
 </td></tr>
 </table>
 
@@ -19,7 +19,7 @@
 
 Запустите Docker Desktop в режиме Linux-контейнеров. При первой сборке нужен интернет для загрузки образов и пакетов. Ставить .NET и PostgreSQL отдельно не требуется.
 
-**Windows. Скачайте проект и перейдите в папку backend.** Откройте PowerShell в папке, где лежат [compose.yaml](backend/compose.yaml) и [start.ps1](backend/start.ps1).
+**Windows. Распакуйте ZIP и перейдите в папку HR-System.** Откройте PowerShell в папке, где лежат [compose.yaml](compose.yaml) и [start.ps1](start.ps1).
 
 ```powershell
 .\start.ps1
@@ -42,14 +42,14 @@ Select-String -Path .env -Pattern '^HR_DEMO_PASSWORD='
 <details>
 <summary><b>Ручной запуск через Docker Compose в Linux, macOS или Windows</b></summary>
 
-Скопируйте [.env.example](backend/.env.example) в файл `.env` рядом с `compose.yaml`. Задайте три разных значения для `HR_DB_PASSWORD`, `HR_BROKER_PASSWORD` и `HR_DEMO_PASSWORD`. Используйте для каждого не менее 16 латинских букв и цифр. Выполните команды из этой папки.
+Скопируйте [.env.example](.env.example) в файл `.env` рядом с `compose.yaml`. Задайте три разных значения для `HR_DB_PASSWORD`, `HR_BROKER_PASSWORD` и `HR_DEMO_PASSWORD`. Используйте для каждого не менее 16 латинских букв и цифр. Выполните команды из этой папки.
 
 ```sh
 docker compose up -d --build
 docker compose ps
 ```
 
-При первом запуске PostgreSQL создаёт базы по [SQL-скрипту](backend/infra/postgres/databases.sql), а приложения подготавливают таблицы. После создания учётных записей смена переменной в `.env` не меняет сохранённые пароли.
+При первом запуске PostgreSQL создаёт базы по [SQL-скрипту](infra/postgres/databases.sql), а приложения подготавливают таблицы. После создания учётных записей смена переменной в `.env` не меняет сохранённые пароли.
 
 </details>
 
@@ -69,16 +69,16 @@ docker compose ps
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="backend/docs/art/02-employee.png"><img width="100%" src="backend/docs/art/02-employee.png" alt="Кабинет сотрудника"></a><br><b>Сотрудник</b><br>Остаток, выбор дат и история отпусков.</td>
-<td width="50%" valign="top"><a href="backend/docs/art/03-manager.png"><img width="100%" src="backend/docs/art/03-manager.png" alt="Журнал руководителя"></a><br><b>Руководитель</b><br>Статусы заявок и время согласования.</td>
+<td width="50%" valign="top"><a href="docs/art/02-employee.png"><img width="100%" src="docs/art/02-employee.png" alt="Кабинет сотрудника"></a><br><b>Сотрудник</b><br>Остаток, выбор дат и история отпусков.</td>
+<td width="50%" valign="top"><a href="docs/art/03-manager.png"><img width="100%" src="docs/art/03-manager.png" alt="Журнал руководителя"></a><br><b>Руководитель</b><br>Статусы заявок и время согласования.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="backend/docs/art/04-people.png"><img width="100%" src="backend/docs/art/04-people.png" alt="Справочник сотрудников"></a><br><b>Администратор</b><br>Поиск по сотрудникам, роли и состояние доступа.</td>
-<td width="50%" valign="top"><a href="backend/docs/art/department.png"><img width="100%" src="backend/docs/art/department.png" alt="Добавление отдела"></a><br><b>Отделы</b><br>Руководитель или администратор создаёт отдел. Сотрудник выбирает его из списка.</td>
+<td width="50%" valign="top"><a href="docs/art/04-people.png"><img width="100%" src="docs/art/04-people.png" alt="Справочник сотрудников"></a><br><b>Администратор</b><br>Поиск по сотрудникам, роли и состояние доступа.</td>
+<td width="50%" valign="top"><a href="docs/art/department.png"><img width="100%" src="docs/art/department.png" alt="Добавление отдела"></a><br><b>Отделы</b><br>Руководитель или администратор создаёт отдел. Сотрудник выбирает его из списка.</td>
 </tr>
 </table>
 
-[Вход](backend/docs/art/01-login.png) · [Создание учётной записи](backend/docs/art/account.png) · [Мобильное меню](backend/docs/art/07-mobile.png)
+[Вход](docs/art/01-login.png) · [Создание учётной записи](docs/art/account.png) · [Мобильное меню](docs/art/07-mobile.png)
 
 <a id="services"></a>
 
@@ -88,22 +88,22 @@ docker compose ps
 
 | Сервис и исходники | Задача | Документация |
 | --- | --- | --- |
-| [Identity](backend/Identity/Program.cs) | Вход, проверка сеанса, роли и выдача интерфейса | [Swagger](http://localhost:5301/swagger) · [JSON](backend/docs/openapi/identity.json) |
-| [Employees](backend/Employees/Program.cs) | Карточки сотрудников, отделы и назначение руководителя | [Swagger](http://localhost:5302/swagger) · [JSON](backend/docs/openapi/employees.json) |
-| [Leave](backend/Leave/Program.cs) | Проверка пересечений, принятие решения, списание и возврат дней | [Swagger](http://localhost:5303/swagger) · [JSON](backend/docs/openapi/leave.json) |
-| [Notifications](backend/Notifications/DecisionConsumer.cs) | Чтение событий из RabbitMQ и запись уведомлений | [Swagger](http://localhost:5304/swagger) · [JSON](backend/docs/openapi/notifications.json) |
+| [Identity](Identity/Program.cs) | Вход, проверка сеанса, роли и выдача интерфейса | [Swagger](http://localhost:5301/swagger) · [JSON](docs/openapi/identity.json) |
+| [Employees](Employees/Program.cs) | Карточки сотрудников, отделы и назначение руководителя | [Swagger](http://localhost:5302/swagger) · [JSON](docs/openapi/employees.json) |
+| [Leave](Leave/Program.cs) | Проверка пересечений, принятие решения, списание и возврат дней | [Swagger](http://localhost:5303/swagger) · [JSON](docs/openapi/leave.json) |
+| [Notifications](Notifications/DecisionConsumer.cs) | Чтение событий из RabbitMQ и запись уведомлений | [Swagger](http://localhost:5304/swagger) · [JSON](docs/openapi/notifications.json) |
 
-![Архитектура HR System](backend/docs/art/architecture.png)
+![Архитектура HR System](docs/art/architecture.png)
 
-При подаче заявки Leave запрашивает у Employees идентификатор руководителя. При согласовании Leave сохраняет решение, остаток дней и событие в одной транзакции. [Фоновый обработчик](backend/Leave/Outbox.cs) отправляет событие в RabbitMQ. Notifications записывает уведомление и подтверждает доставку. Если событие придёт повторно, его идентификатор защитит от дубликата.
+При подаче заявки Leave запрашивает у Employees идентификатор руководителя. При согласовании Leave сохраняет решение, остаток дней и событие в одной транзакции. [Фоновый обработчик](Leave/Outbox.cs) отправляет событие в RabbitMQ. Notifications записывает уведомление и подтверждает доставку. Если событие придёт повторно, его идентификатор защитит от дубликата.
 
-[Диаграмма согласования](backend/docs/art/decision.png) · [Исходник PlantUML](backend/docs/art/decision.puml) · [Dockerfile](backend/Dockerfile) · [Настройки мониторинга](backend/infra/)
+[Диаграмма согласования](docs/art/decision.png) · [Исходник PlantUML](docs/art/decision.puml) · [Dockerfile](Dockerfile) · [Настройки мониторинга](infra/)
 
 ## Проверка API и остановка
 
-После запуска выполните `python verify.py` из папки с [проверочным скриптом](backend/verify.py). Нужен Python 3.10 или новее. Скрипт проверяет вход, ограничения ролей, ошибки дат, пересечение заявок и доставку уведомлений. Он создаёт две заявки, отклоняет одну и согласует вторую. Остаток уменьшается на один день.
+После запуска выполните `python verify.py` из папки с [проверочным скриптом](verify.py). Нужен Python 3.10 или новее. Скрипт проверяет вход, ограничения ролей, ошибки дат, пересечение заявок и доставку уведомлений. Он создаёт две заявки, отклоняет одну и согласует вторую. Остаток уменьшается на один день.
 
-В [Grafana](http://localhost:3000/d/hr-leave) можно посмотреть HTTP-запросы и время ответа. [Подробная инструкция](backend/GUIDE.md) включает проверку через Swagger и работу со справочниками.
+В [Grafana](http://localhost:3000/d/hr-leave) можно посмотреть HTTP-запросы и время ответа. [Подробная инструкция](GUIDE.md) включает проверку через Swagger и работу со справочниками.
 
 | Команда | Назначение |
 | --- | --- |
@@ -117,7 +117,3 @@ docker compose ps
 ---
 
 [Михаил Кондрашов](https://kondrashov-m.ru/) · [Репозиторий HR System](https://github.com/kondrashov-m/course_project_HR)
-
-## Консольная версия 2025 года
-
-Исходный проект по ООП остался в корне репозитория. Для его запуска нужен .NET 8 и команда `dotnet run --project HRSystem.csproj`. Версия по Backend-разработке находится в [backend/](backend/).
